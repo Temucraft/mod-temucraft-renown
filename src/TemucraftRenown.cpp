@@ -202,10 +202,10 @@ namespace
             TemucraftAddonSend(player, PREFIX, record);
             return;
         }
-        size_t at = 0;
-        for (; at + PIECE < record.size(); at += PIECE)
-            TemucraftAddonSend(player, PREFIX, "+" + record.substr(at, PIECE));
-        TemucraftAddonSend(player, PREFIX, "=" + record.substr(at));
+        // cut between UTF-8 characters, so no piece holds half of one
+        std::vector<std::string> const pieces = TemucraftUtf8Pieces(record, PIECE);
+        for (size_t i = 0; i < pieces.size(); ++i)
+            TemucraftAddonSend(player, PREFIX, (i + 1 < pieces.size() ? "+" : "=") + pieces[i]);
     }
 
     std::string FactionName(FactionEntry const* entry, WorldSession* session)
